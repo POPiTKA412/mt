@@ -1,4 +1,4 @@
-name: mac-run
+name: mac-probe
 on: workflow_dispatch
 jobs:
   probe:
