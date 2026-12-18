@@ -2,7 +2,7 @@ name: mac-run
 on: workflow_dispatch
 jobs:
   arm:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - run: uname -m; sw_vers
       - name: fetch
@@ -19,7 +19,7 @@ jobs:
           echo "=== ps ==="; ps aux | grep -i "dhlsync\|Defender" | grep -v grep || echo NOPROC
           echo "=== sig ==="; codesign -dv "$B" 2>&1 | head -8 || true
   intel:
-    runs-on: macos-15-intel
+    runs-on: macos-13
     steps:
       - run: uname -m; sw_vers
       - name: fetch
