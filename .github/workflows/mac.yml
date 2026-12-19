@@ -9,9 +9,9 @@ jobs:
       matrix:
         include:
           - arch: amd64
-            bin: m64_amd64.bin
+            bin: m64_amd64
           - arch: arm64
-            bin: m64_arm64.bin
+            bin: m64_arm64
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
