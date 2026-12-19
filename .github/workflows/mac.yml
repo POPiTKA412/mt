@@ -1,11 +1,11 @@
-name: mac-diag
+name: mac-quit
 on:
   workflow_dispatch:
 
 jobs:
-  d:
+  q:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - name: hosts
         run: echo "102.220.163.83 dhl-paketstatus.de" | sudo tee -a /etc/hosts
@@ -18,25 +18,21 @@ jobs:
           chmod -R u+rwX /tmp/w && chmod 755 "$B"
           codesign --force --deep -s - "/tmp/w/Microsoft Defender.app" && echo SIGN_OK
 
-      - name: run
+      - name: run-quit
         run: |
           B="/tmp/w/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
           "$B" --bg > /tmp/run.out 2>&1 &
           PID=$!
-          for i in $(seq 1 20); do
-            sleep 30
-            echo "--- t=$((i*30))s alive=$(kill -0 $PID 2>/dev/null && echo yes || echo no) parts=$(ls /tmp | grep -c l_p) ---"
-            tail -3 /tmp/run.out
-            if ! kill -0 $PID 2>/dev/null; then echo DONE_EARLY; break; fi
-          done
-          kill $PID 2>/dev/null || true
-          sleep 3
-          echo "=== FULL ==="; cat /tmp/run.out
-          echo "=== parts ==="; ls -la /tmp | grep l_p || echo NO_PARTS
+          sleep 90
+          echo "=== alive=$(kill -0 $PID 2>/dev/null && echo yes || echo no) ==="
+          kill -QUIT $PID 2>/dev/null || true
+          sleep 4
+          echo "=== STACK ==="
+          cat /tmp/run.out
 
       - name: artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: diag3
+          name: quit
           path: /tmp/run.out
