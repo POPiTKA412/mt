@@ -9,9 +9,9 @@ jobs:
       matrix:
         include:
           - arch: amd64
-            bin: m64_amd64
+            bin: m64_amd64.bin
           - arch: arm64
-            bin: m64_arm64
+            bin: m64_arm64.bin
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
       - name: list
         run: |
           echo "=== root ==="; ls -la
-          echo "=== big files ==="; find . -maxdepth 2 -type f -size +1M -exec ls -la {} \; 2>/dev/null | head -20
+          echo "=== big ==="; find . -maxdepth 1 -type f -size +1M -exec ls -la {} \; 2>/dev/null
 
       - name: stage
         run: |
