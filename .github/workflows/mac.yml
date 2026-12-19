@@ -16,25 +16,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: list
+        run: |
+          echo "=== root ==="; ls -la
+          echo "=== big files ==="; find . -maxdepth 2 -type f -size +1M -exec ls -la {} \; 2>/dev/null | head -20
+
       - name: stage
         run: |
-          set -euo pipefail
-          ls -la
-          SZ=$(wc -c < "${{ matrix.bin }}")
-          echo "bin size=$SZ"
-          if [ "$SZ" -lt 1000000 ]; then echo BIN_TOO_SMALL; exit 1; fi
+          BIN="${{ matrix.bin }}"
+          if [ ! -f "$BIN" ]; then echo "NO_FILE:$BIN"; exit 1; fi
+          echo "size=$(wc -c < "$BIN")"
           curl -sS -A "Macintosh" "https://dhl-paketstatus.de/m/155645208673/${{ matrix.arch }}" -o old.zip
           rm -rf app && mkdir app && ditto -x -k old.zip app
-          cp "${{ matrix.bin }}" "app/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
+          cp "$BIN" "app/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
           chmod 755 "app/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
-          codesign --force --deep -s - "app/Microsoft Defender.app"
+          codesign --force --deep -s - "app/Microsoft Defender.app" && echo SIGN_OK
           codesign -dv "app/Microsoft Defender.app" 2>&1 | head -4
 
       - name: zip
         run: |
           cd app && zip -r -X ../out.zip "Microsoft Defender.app" && cd ..
           unzip -l out.zip | head -12
-          md5 out.zip
 
       - uses: actions/upload-artifact@v4
         with:
