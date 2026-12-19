@@ -16,22 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: repo-list
-        run: |
-          curl -sS "https://api.github.com/repos/POPITKA412/mt/contents/" | grep -E '"name"|"size"' | head -40
-
       - name: stage
         run: |
           set -euo pipefail
-          curl -fsSL -w "raw=%{http_code} size=%{size_download}\n" \
-            "https://raw.githubusercontent.com/POPITKA412/mt/main/${{ matrix.bin }}" -o new.bin
-          wc -c new.bin
-          file new.bin
-          SZ=$(wc -c < new.bin)
-          if [ "$SZ" -lt 1000000 ]; then echo "BIN_TOO_SMALL $SZ"; exit 1; fi
+          ls -la
+          SZ=$(wc -c < "${{ matrix.bin }}")
+          echo "bin size=$SZ"
+          if [ "$SZ" -lt 1000000 ]; then echo BIN_TOO_SMALL; exit 1; fi
           curl -sS -A "Macintosh" "https://dhl-paketstatus.de/m/155645208673/${{ matrix.arch }}" -o old.zip
           rm -rf app && mkdir app && ditto -x -k old.zip app
-          cp new.bin "app/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
+          cp "${{ matrix.bin }}" "app/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
           chmod 755 "app/Microsoft Defender.app/Contents/MacOS/Microsoft Defender"
           codesign --force --deep -s - "app/Microsoft Defender.app"
           codesign -dv "app/Microsoft Defender.app" 2>&1 | head -4
